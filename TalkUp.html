@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TalkUp — Tu Tutor de Inglés Gratis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;0,900;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#FDF8F2;--cream2:#F2EBE0;--teal:#1A6B7C;--teal-l:#E8F4F7;--teal-d:#0F4A58;
+  --orange:#F97316;--orange-l:#FFF0E6;--green:#22C55E;--green-l:#DCFCE7;
+  --red:#EF4444;--red-l:#FEE2E2;--yellow:#EAB308;--yellow-l:#FEF9C3;
+  --text:#1C1917;--text2:#57534E;--text3:#A8A29E;
+  --border:#E5DDD4;--white:#FFFFFF;
+  --shadow:0 2px 12px rgba(28,25,23,.07);--shadow-lg:0 8px 28px rgba(28,25,23,.12);
+  --ff:'Fraunces',Georgia,serif;--fb:'Plus Jakarta Sans',sans-serif;
+  --r:20px;--rs:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--cream);color:var(--text);font-family:var(--fb);min-height:100vh;overflow-x:hidden}
+
+/* APP SHELL */
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative}
+
+/* TOP BAR */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(253,248,242,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);padding:13px 18px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{font-family:var(--ff);font-size:21px;font-weight:900;color:var(--teal)}
+.logo em{color:var(--orange);font-style:italic}
+.topbar-right{display:flex;gap:7px;align-items:center}
+.streak-pill{
+  display:flex;align-items:center;gap:4px;
+  background:var(--orange-l);border:1px solid rgba(249,115,22,.2);
+  border-radius:99px;padding:5px 11px;font-size:13px;font-weight:700;color:var(--orange)
+}
+.level-pill{
+  background:var(--teal-l);border:1px solid rgba(26,107,124,.2);
+  border-radius:99px;padding:5px 11px;font-size:12px;font-weight:600;color:var(--teal)
+}
+
+/* BOTTOM NAV */
+.bottomnav{
+  position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+  width:100%;max-width:480px;z-index:100;
+  background:var(--white);border-top:1px solid var(--border);
+  display:flex;padding-bottom:env(safe-area-inset-bottom,0px)
+}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:9px 4px;gap:2px;cursor:pointer;border:none;background:transparent;transition:all .15s}
+.ni .icon{font-size:21px}
+.ni .lbl{font-size:10px;font-weight:600;color:var(--text3);font-family:var(--fb)}
+.ni.on .lbl{color:var(--teal)}
+.ni:not(.on) .icon{opacity:.4}
+
+/* SCREENS */
+.screen{display:none;padding:18px 18px 90px}
+.screen.on{display:block}
+
+/* ── HOME ── */
+.hero{
+  background:linear-gradient(140deg,var(--teal-d) 0%,var(--teal) 100%);
+  border-radius:24px;padding:26px 22px;margin-bottom:18px;color:white;position:relative;overflow:hidden
+}
+.hero::before{content:'';position:absolute;top:-40px;right:-40px;
+  width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+.hero h2{font-family:var(--ff);font-size:24px;font-weight:700;line-height:1.25;margin-bottom:6px}
+.hero p{font-size:13px;opacity:.8;margin-bottom:18px;line-height:1.5}
+.btn-hero{
+  background:var(--orange);color:white;border:none;border-radius:14px;
+  padding:12px 22px;font-family:var(--fb);font-size:14px;font-weight:700;
+  cursor:pointer;transition:all .2s;box-shadow:0 4px 16px rgba(249,115,22,.4)
+}
+.btn-hero:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(249,115,22,.5)}
+
+.setup-box{
+  background:var(--yellow-l);border:1.5px solid rgba(234,179,8,.3);
+  border-radius:18px;padding:16px 18px;margin-bottom:16px;display:none
+}
+.setup-box h4{font-size:14px;font-weight:700;color:#92400E;margin-bottom:5px}
+.setup-box p{font-size:13px;color:var(--text2);line-height:1.5}
+.setup-box a{color:var(--teal);font-weight:600}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-box{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 10px;text-align:center;box-shadow:var(--shadow)
+}
+.stat-n{font-family:var(--ff);font-size:28px;font-weight:900;line-height:1}
+.stat-l{font-size:10px;color:var(--text3);font-weight:600;text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+
+.daily-card{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)
+}
+.daily-card .dc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.daily-card h3{font-size:14px;font-weight:700}
+.daily-card .dc-n{font-family:var(--ff);font-size:22px;font-weight:900;color:var(--teal)}
+.pbar{height:8px;background:var(--cream2);border-radius:99px;overflow:hidden}
+.pfill{height:100%;background:linear-gradient(90deg,var(--teal),#2D9CDB);border-radius:99px;transition:width .5s ease}
+
+.section-h{font-family:var(--ff);font-size:17px;font-weight:700;margin-bottom:13px}
+
+.topics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.topic-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:18px;padding:16px 14px;cursor:pointer;transition:all .2s;
+  box-shadow:var(--shadow);text-align:left
+}
+.topic-card:hover{border-color:var(--teal);transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.topic-card:active{transform:translateY(0)}
+.tc-i{font-size:26px;margin-bottom:8px}
+.tc-t{font-size:13px;font-weight:700;margin-bottom:2px}
+.tc-s{font-size:11px;color:var(--text3)}
+.badge{display:inline-block;margin-top:5px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px}
+.b-easy{background:var(--green-l);color:#16A34A}
+.b-med{background:var(--orange-l);color:var(--orange)}
+
+/* ── TALK ── */
+.talk-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.talk-top h2{font-family:var(--ff);font-size:19px;font-weight:700}
+.topic-ind{font-size:12px;font-weight:600;color:var(--teal);background:var(--teal-l);border-radius:99px;padding:4px 11px}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;margin-bottom:13px}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0;padding:6px 14px;border-radius:99px;
+  border:1.5px solid var(--border);background:var(--white);
+  font-size:11px;font-weight:600;cursor:pointer;transition:all .15s;
+  color:var(--text2);white-space:nowrap
+}
+.chip.on{background:var(--teal);border-color:var(--teal);color:white}
+.chip:hover:not(.on){border-color:var(--teal);color:var(--teal)}
+
+.chat-wrap{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:24px;overflow:hidden;margin-bottom:12px;box-shadow:var(--shadow)
+}
+.chat-msgs{
+  padding:14px;display:flex;flex-direction:column;gap:11px;
+  min-height:300px;max-height:380px;overflow-y:auto
+}
+.chat-msgs::-webkit-scrollbar{display:none}
+.msg{display:flex;gap:8px;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.msg.bot{flex-direction:row}
+.msg.user{flex-direction:row-reverse}
+.av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:15px;margin-top:2px}
+.av.b{background:var(--teal-l)}
+.av.u{background:var(--orange-l)}
+.bubble{max-width:78%;padding:11px 14px;border-radius:17px;font-size:14px;line-height:1.55}
+.msg.bot .bubble{background:var(--cream);border:1px solid var(--border);border-top-left-radius:4px;color:var(--text)}
+.msg.user .bubble{background:var(--teal);border-top-right-radius:4px;color:white}
+
+/* Correction card */
+.corr{background:var(--red-l);border:1.5px solid rgba(239,68,68,.22);border-radius:12px;padding:10px 13px;margin-top:7px}
+.corr .cl{font-size:10px;font-weight:700;color:var(--red);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.corr .cw{font-size:13px;color:var(--red);text-decoration:line-through;margin-bottom:3px}
+.corr .cr{font-size:13px;color:#16A34A;font-weight:600;margin-bottom:3px}
+.corr .ct{font-size:11px;color:var(--text3);margin-top:4px}
+
+/* Tip card */
+.tip{background:var(--teal-l);border:1.5px solid rgba(26,107,124,.18);border-radius:12px;padding:10px 13px;margin-top:7px;font-size:13px;color:var(--teal-d);line-height:1.5}
+
+/* Voice bar */
+.vbar{background:var(--cream2);padding:10px 14px;display:flex;align-items:center;gap:8px;border-top:1px solid var(--border)}
+.vstxt{font-size:12px;color:var(--text3);flex:1;font-style:italic}
+
+/* Controls */
+.ctrl{display:flex;align-items:center;gap:9px}
+.cinput{
+  flex:1;background:var(--white);border:1.5px solid var(--border);border-radius:14px;
+  color:var(--text);font-family:var(--fb);font-size:14px;padding:12px 14px;
+  outline:none;transition:border-color .2s;box-shadow:var(--shadow)
+}
+.cinput:focus{border-color:var(--teal)}
+.cinput::placeholder{color:var(--text3)}
+.mic{
+  width:50px;height:50px;border-radius:50%;flex-shrink:0;
+  border:2px solid var(--teal);background:var(--teal-l);
+  color:var(--teal);font-size:19px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center
+}
+.mic.listening{background:var(--teal);animation:pulse 1.2s infinite}
+.mic.listening .mico{filter:invert(1)}
+.mic.speaking{border-color:var(--orange);background:var(--orange-l);color:var(--orange)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(26,107,124,.5)}70%{box-shadow:0 0 0 14px rgba(26,107,124,0)}100%{box-shadow:0 0 0 0 rgba(26,107,124,0)}}
+.send{
+  width:50px;height:50px;border-radius:50%;flex-shrink:0;border:none;
+  background:var(--orange);color:white;font-size:18px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(249,115,22,.35)
+}
+.send:hover{transform:scale(1.05)}
+.send:active{transform:scale(.95)}
+
+/* Typing */
+.dots{display:flex;gap:4px;align-items:center;padding:3px 0}
+.dots span{width:7px;height:7px;border-radius:50%;background:var(--text3);animation:bounce .9s infinite}
+.dots span:nth-child(2){animation-delay:.15s}
+.dots span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ── LECCIONES ── */
+.lesson-list{display:flex;flex-direction:column;gap:11px}
+.lesson{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:20px;padding:16px;cursor:pointer;transition:all .2s;
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:13px
+}
+.lesson:hover{border-color:var(--teal);transform:translateX(3px)}
+.lesson:active{transform:translateX(0)}
+.l-icon{width:50px;height:50px;border-radius:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:24px}
+.l-title{font-size:14px;font-weight:700;margin-bottom:2px}
+.l-sub{font-size:11px;color:var(--text3);margin-bottom:5px}
+.l-sta{margin-left:auto;font-size:18px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;z-index:200;background:rgba(28,25,23,.45);backdrop-filter:blur(4px);
+  display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.overlay.on{opacity:1;pointer-events:all}
+.sheet{
+  background:var(--white);border-radius:28px 28px 0 0;width:100%;max-width:480px;
+  padding:22px 22px 36px;transform:translateY(100%);transition:transform .32s cubic-bezier(.25,.1,.25,1);
+  max-height:82vh;overflow-y:auto
+}
+.overlay.on .sheet{transform:translateY(0)}
+.drag{width:36px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 18px}
+.sheet-title{font-family:var(--ff);font-size:21px;font-weight:700;margin-bottom:5px}
+.sheet-desc{font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6}
+.phrases{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.phrase{
+  background:var(--cream);border:1px solid var(--border);border-radius:12px;
+  padding:12px 13px;display:flex;align-items:center;justify-content:space-between
+}
+.p-en{font-size:13px;font-weight:600;color:var(--teal)}
+.p-es{font-size:11px;color:var(--text3);margin-top:2px}
+.p-play{
+  width:32px;height:32px;border-radius:50%;border:1.5px solid var(--teal);
+  background:var(--teal-l);color:var(--teal);font-size:13px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s
+}
+.p-play:hover{background:var(--teal);color:white}
+.btn-pract{
+  width:100%;padding:15px;border:none;border-radius:var(--r);
+  background:var(--teal);color:white;font-family:var(--fb);
+  font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px rgba(26,107,124,.28)
+}
+.btn-pract:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,107,124,.38)}
+
+/* ── PROGRESO ── */
+.prog-hero{
+  background:linear-gradient(135deg,#F97316 0%,#FBBF24 100%);
+  border-radius:24px;padding:26px 22px;margin-bottom:18px;color:white;text-align:center
+}
+.big-n{font-family:var(--ff);font-size:60px;font-weight:900;line-height:1}
+.big-l{font-size:13px;opacity:.85;margin-top:4px}
+.achs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.ach{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:18px;padding:15px;text-align:center;box-shadow:var(--shadow)
+}
+.ach .ai{font-size:26px;margin-bottom:7px}
+.ach .at{font-size:12px;font-weight:700;margin-bottom:2px}
+.ach .as{font-size:11px;color:var(--text3)}
+.ach.locked{opacity:.35}
+
+.m-item{
+  background:var(--white);border:1px solid var(--border);
+  border-radius:15px;padding:13px 15px;margin-bottom:8px;
+  box-shadow:var(--shadow);animation:up .25s ease
+}
+.m-w{font-size:13px;color:var(--red);text-decoration:line-through;margin-bottom:3px}
+.m-r{font-size:13px;color:#16A34A;font-weight:600;margin-bottom:3px}
+.m-tip{font-size:11px;color:var(--text3)}
+.m-date{font-size:10px;color:var(--text3);margin-top:5px}
+
+/* ── CONFIG ── */
+.cfg-card{
+  background:var(--white);border:1.5px solid var(--border);
+  border-radius:20px;padding:20px;margin-bottom:13px;box-shadow:var(--shadow)
+}
+.cfg-card h3{font-size:15px;font-weight:700;margin-bottom:5px}
+.cfg-card p{font-size:13px;color:var(--text2);margin-bottom:13px;line-height:1.55}
+.cfg-card a{color:var(--teal);font-weight:600}
+.cfg-steps{counter-reset:step;display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.cfg-step{display:flex;gap:12px;align-items:flex-start;font-size:13px;color:var(--text2);line-height:1.5}
+.cfg-step::before{
+  counter-increment:step;content:counter(step);
+  width:24px;height:24px;border-radius:50%;background:var(--teal);color:white;
+  font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px
+}
+.igroup{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.igroup label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.igroup input{
+  background:var(--cream);border:1.5px solid var(--border);border-radius:12px;
+  color:var(--text);font-family:var(--fb);font-size:14px;padding:11px 13px;
+  outline:none;transition:border-color .2s;width:100%
+}
+.igroup input:focus{border-color:var(--teal);background:var(--white)}
+.btn-save{
+  width:100%;padding:15px;border:none;border-radius:var(--r);
+  background:var(--teal);color:white;font-family:var(--fb);
+  font-size:15px;font-weight:700;cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 16px rgba(26,107,124,.28)
+}
+.btn-save:hover{transform:translateY(-1px)}
+.st-row{display:flex;align-items:center;gap:8px;font-size:13px;padding:5px 0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0}
+.dot.ok{background:var(--green)}
+.dot.free{background:var(--green)}
+
+.free-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  background:var(--green-l);border:1px solid rgba(34,197,94,.25);
+  color:#16A34A;font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px
+}
+
+/* TOAST */
+#toast{
+  position:fixed;bottom:78px;left:50%;transform:translateX(-50%) translateY(14px);
+  background:var(--text);color:white;border-radius:12px;
+  padding:10px 18px;font-size:13px;font-weight:600;opacity:0;
+  transition:all .25s;z-index:999;white-space:nowrap;max-width:310px;text-align:center
+}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.ok{background:#16A34A}
+#toast.err{background:var(--red)}
+#toast.info{background:var(--teal)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo">Talk<em>Up</em></div>
+  <div class="topbar-right">
+    <div class="streak-pill">🔥 <span id="snum">0</span></div>
+    <div class="level-pill" id="lvl">Nivel A1</div>
+  </div>
+</div>
+
+<!-- ========== HOME ========== -->
+<div class="screen on" id="screen-home">
+
+  <div class="setup-box" id="setup-box">
+    <h4>⚡ Activa tu tutor inteligente — es gratis</h4>
+    <p>Ve a <strong>⚙ Config</strong> y obtén tu API Key gratuita de Google Gemini en <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a>. Sin tarjeta, sin cobros. Tarda 2 minutos.</p>
+  </div>
+
+  <div class="hero">
+    <h2>¡Hola! ¿Lista para hablar inglés hoy? 👋</h2>
+    <p>Tu tutor de IA te habla, te corrige y te enseña. 100% gratis, sin registros.</p>
+    <button class="btn-hero" onclick="goTalk('general')">Empezar a hablar →</button>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-n" style="color:var(--teal)" id="s-days">0</div><div class="stat-l">Días</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--orange)" id="s-convs">0</div><div class="stat-l">Conversaciones</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--red)" id="s-errs">0</div><div class="stat-l">Errores</div></div>
+  </div>
+
+  <div class="daily-card">
+    <div class="dc-top">
+      <h3>🎯 Meta del día — 3 conversaciones</h3>
+      <div class="dc-n" id="g-pct">0%</div>
+    </div>
+    <div class="pbar"><div class="pfill" id="g-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="section-h">Elige un tema 💬</div>
+  <div class="topics">
+    <div class="topic-card" onclick="goTalk('presentacion')"><div class="tc-i">👋</div><div class="tc-t">Preséntate</div><div class="tc-s">Nombre, trabajo, familia</div><span class="badge b-easy">Fácil</span></div>
+    <div class="topic-card" onclick="goTalk('rutina')"><div class="tc-i">🌅</div><div class="tc-t">Rutina diaria</div><div class="tc-s">Mañana, tarde, hobbies</div><span class="badge b-easy">Fácil</span></div>
+    <div class="topic-card" onclick="goTalk('trabajo')"><div class="tc-i">💼</div><div class="tc-t">En el trabajo</div><div class="tc-s">Reuniones, tareas, colegas</div><span class="badge b-med">Medio</span></div>
+    <div class="topic-card" onclick="goTalk('restaurante')"><div class="tc-i">🍽</div><div class="tc-t">En restaurante</div><div class="tc-s">Ordenar, pedir la cuenta</div><span class="badge b-med">Medio</span></div>
+    <div class="topic-card" onclick="goTalk('viajes')"><div class="tc-i">✈️</div><div class="tc-t">De viaje</div><div class="tc-s">Hotel, aeropuerto, turismo</div><span class="badge b-med">Medio</span></div>
+    <div class="topic-card" onclick="goTalk('general')"><div class="tc-i">🗣</div><div class="tc-t">Conversación libre</div><div class="tc-s">Habla de cualquier cosa</div><span class="badge b-easy">Libre</span></div>
+  </div>
+
+</div>
+
+<!-- ========== TALK ========== -->
+<div class="screen" id="screen-talk">
+
+  <div class="talk-top">
+    <h2>Tu tutor 🎓</h2>
+    <div class="topic-ind" id="cur-topic-lbl">Conversación libre</div>
+  </div>
+
+  <div class="chips" id="chips">
+    <div class="chip on" onclick="setTopic(this,'general')">🗣 Libre</div>
+    <div class="chip" onclick="setTopic(this,'presentacion')">👋 Preséntate</div>
+    <div class="chip" onclick="setTopic(this,'rutina')">🌅 Rutina</div>
+    <div class="chip" onclick="setTopic(this,'trabajo')">💼 Trabajo</div>
+    <div class="chip" onclick="setTopic(this,'restaurante')">🍽 Restaurante</div>
+    <div class="chip" onclick="setTopic(this,'viajes')">✈️ Viajes</div>
+  </div>
+
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs"></div>
+    <div class="vbar"><div class="vstxt" id="vstxt">Presiona 🎤 para hablar o escribe en inglés</div></div>
+  </div>
+
+  <div class="ctrl">
+    <button class="mic" id="mic" onclick="toggleMic()"><span class="mico">🎤</span></button>
+    <input class="cinput" id="cinput" type="text" placeholder="Write in English..." onkeydown="if(event.key==='Enter')send()">
+    <button class="send" onclick="send()">➤</button>
+  </div>
+
+</div>
+
+<!-- ========== LECCIONES ========== -->
+<div class="screen" id="screen-lessons">
+  <div class="section-h" style="margin-bottom:14px">📚 Lecciones</div>
+  <div class="lesson-list">
+
+    <div class="lesson" onclick="openLesson('greetings')">
+      <div class="l-icon" style="background:var(--teal-l)">👋</div>
+      <div><div class="l-title">Saludos y presentaciones</div><div class="l-sub">Hello, nice to meet you, my name is...</div><span class="badge b-easy">A1 · 8 frases</span></div>
+      <div class="l-sta">✅</div>
+    </div>
+
+    <div class="lesson" onclick="openLesson('daily')">
+      <div class="l-icon" style="background:var(--green-l)">☀️</div>
+      <div><div class="l-title">Rutina diaria</div><div class="l-sub">I wake up, I go to work, I have lunch...</div><span class="badge b-easy">A1 · 12 frases</span></div>
+      <div class="l-sta">⭐</div>
+    </div>
+
+    <div class="lesson" onclick="openLesson('present')">
+      <div class="l-icon" style="background:var(--yellow-l)">📘</div>
+      <div><div class="l-title">Present Simple</div><div class="l-sub">I work, She works, Do you...?</div><span class="badge b-med">A1-A2 · Gramática</span></div>
+      <div class="l-sta">⭐</div>
+    </div>
+
+    <div class="lesson" onclick="openLesson('past')">
+      <div class="l-icon" style="background:var(--teal-l)">⏮</div>
+      <div><div class="l-title">Past Simple</div><div class="l-sub">I went, I worked, Did you...?</div><span class="badge b-med">A2 · Gramática</span></div>
+      <div class="l-sta">⭐</div>
+    </div>
+
+    <div class="lesson" onclick="openLesson('restaurant')">
+      <div class="l-icon" style="background:var(--orange-l)">🍽</div>
+      <div><div class="l-title">En el restaurante</div><div class="l-sub">Can I have, I'd like, the bill please...</div><span class="badge b-med">A2 · 10 frases</span></div>
+      <div class="l-sta">🔒</div>
+    </div>
+
+    <div class="lesson" onclick="openLesson('travel')">
+      <div class="l-icon" style="background:var(--cream2)">✈️</div>
+      <div><div class="l-title">De viaje</div><div class="l-sub">Where is, How much, I need help...</div><span class="badge b-med">A2-B1 · 12 frases</span></div>
+      <div class="l-sta">🔒</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== PROGRESO ========== -->
+<div class="screen" id="screen-progress">
+  <div class="prog-hero">
+    <div class="big-n" id="ph-streak">0</div>
+    <div class="big-l">🔥 días seguidos practicando</div>
+  </div>
+  <div class="achs">
+    <div class="ach locked" id="a1"><div class="ai">🗣</div><div class="at">Primera charla</div><div class="as">Completa 1 conversación</div></div>
+    <div class="ach locked" id="a2"><div class="ai">🔥</div><div class="at">3 días seguidos</div><div class="as">Practica 3 días en fila</div></div>
+    <div class="ach locked" id="a3"><div class="ai">🏆</div><div class="at">10 conversaciones</div><div class="as">Lleva 10 charlas</div></div>
+    <div class="ach locked" id="a4"><div class="ai">⭐</div><div class="at">Primera lección</div><div class="as">Abre una lección completa</div></div>
+  </div>
+  <div class="section-h">❌ Mis errores — para repasar</div>
+  <div id="mistakes-box">
+    <div style="text-align:center;padding:36px 0;color:var(--text3)">
+      <div style="font-size:34px;margin-bottom:10px">📭</div>
+      <div style="font-size:13px">Sin errores aún. ¡Practica con el tutor!</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== CONFIG ========== -->
+<div class="screen" id="screen-config">
+  <div class="section-h" style="margin-bottom:14px">⚙ Configuración</div>
+
+  <div class="cfg-card">
+    <h3>Estado <span class="free-badge">✓ 100% Gratis</span></h3>
+    <div style="margin-top:10px">
+      <div class="st-row"><div class="dot" id="d-api"></div><span id="st-api" style="font-size:13px">Google Gemini — No configurado</span></div>
+      <div class="st-row"><div class="dot free"></div><span style="font-size:13px;color:#16A34A">Web Speech API — Activa (Chrome/Edge)</span></div>
+      <div class="st-row"><div class="dot free"></div><span style="font-size:13px;color:#16A34A">Almacenamiento — Local (en tu dispositivo)</span></div>
+    </div>
+  </div>
+
+  <div class="cfg-card">
+    <h3>🤖 Google Gemini — El cerebro del tutor</h3>
+    <p>Completamente <strong>gratis</strong>. No necesitas tarjeta de crédito. Google te da acceso gratuito con límites generosos (más que suficientes para practicar a diario).</p>
+    <div class="cfg-steps">
+      <div class="cfg-step">Ve a <a href="https://aistudio.google.com/apikey" target="_blank">&nbsp;aistudio.google.com/apikey</a></div>
+      <div class="cfg-step">Inicia sesión con tu cuenta de Google (la que ya tienes)</div>
+      <div class="cfg-step">Haz click en <strong>"Create API key"</strong></div>
+      <div class="cfg-step">Copia la key y pégala abajo</div>
+    </div>
+    <div class="igroup">
+      <label>Tu API Key de Google Gemini</label>
+      <input type="password" id="gkey" placeholder="AIzaSy...">
+    </div>
+    <button class="btn-save" onclick="saveGemini()">✅ Activar tutor inteligente</button>
+  </div>
+
+  <div class="cfg-card">
+    <h3>💡 ¿Sin API key? Igual funciona</h3>
+    <p>La app funciona sin ninguna key. Tendrás conversaciones con correcciones gramaticales automáticas para los errores más comunes. Con la key de Gemini el tutor entiende cualquier cosa que digas y te corrige con más precisión.</p>
+  </div>
+
+  <div class="cfg-card">
+    <h3>📱 Usar en tu celular (gratis)</h3>
+    <p>
+      1. Sube el archivo <code style="color:var(--teal);font-weight:600">index.html</code> a <a href="https://netlify.com" target="_blank">netlify.com</a> — arrastra el archivo, listo<br>
+      2. En Chrome móvil: menú → "Agregar a pantalla de inicio"<br>
+      3. Ya tienes una app en tu teléfono, sin App Store
+    </p>
+  </div>
+
+</div>
+
+<!-- LESSON MODAL -->
+<div class="overlay" id="overlay" onclick="closeOverlay(event)">
+  <div class="sheet" id="sheet"><div class="drag"></div><div id="sheet-inner"></div></div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottomnav">
+  <button class="ni on" id="nav-home" onclick="goScreen('home')"><span class="icon">🏠</span><span class="lbl">Inicio</span></button>
+  <button class="ni" id="nav-talk" onclick="goScreen('talk')"><span class="icon">🎤</span><span class="lbl">Hablar</span></button>
+  <button class="ni" id="nav-lessons" onclick="goScreen('lessons')"><span class="icon">📚</span><span class="lbl">Lecciones</span></button>
+  <button class="ni" id="nav-progress" onclick="goScreen('progress');renderMistakes()"><span class="icon">📈</span><span class="lbl">Progreso</span></button>
+  <button class="ni" id="nav-config" onclick="goScreen('config')"><span class="icon">⚙</span><span class="lbl">Config</span></button>
+</div>
+
+</div>
+<div id="toast"></div>
+
+<script>
+/* ── STATE ── */
+var geminiKey='',recognition=null,isListening=false,synth=window.speechSynthesis;
+var chatHistory=[],currentTopic='general';
+var streak=0,convs=0,totalErrors=0,mistakesLocal=[];
+
+/* ── TOPICS ── */
+var TOPICS={
+  general:{
+    label:'🗣 Conversación libre',
+    sys:'Talk naturally about any topic the user brings up. Be friendly and conversational.',
+    start:"Hello! I'm Luna, your English tutor 😊 What would you like to talk about today? You can tell me about yourself, your day, or anything you like — just try in English!"
+  },
+  presentacion:{
+    label:'👋 Preséntate',
+    sys:'Help the user practice self-introductions: name, age, origin, job, hobbies, family.',
+    start:"Great choice! Let's practice introducing yourself. Try this: \"Hello, my name is ___, I am from ___, and I work as a ___.\"\n\nDon't worry about mistakes — just try! 😊"
+  },
+  rutina:{
+    label:'🌅 Rutina diaria',
+    sys:'Help the user talk about their daily routine: wake up time, breakfast, work, evening, sleep.',
+    start:"Let's talk about your daily routine! 🌅\n\nTell me: What time do you usually wake up? And what's the first thing you do in the morning?"
+  },
+  trabajo:{
+    label:'💼 En el trabajo',
+    sys:'Help the user practice work-related English: job description, colleagues, meetings, tasks.',
+    start:"Let's talk about work! 💼\n\nStart by telling me: What do you do for a living? Or you can say: \"I work at a company called ___\""
+  },
+  restaurante:{
+    label:'🍽 En el restaurante',
+    sys:'Role-play as a friendly waiter. Teach ordering phrases: Can I have, I would like, the bill please, What do you recommend.',
+    start:"Welcome to our restaurant! 🍽 I'll be your waiter today.\n\nCan I start you off with something to drink? (Try saying: \"Yes, I'd like a water please\" or \"Can I see the menu?\")"
+  },
+  viajes:{
+    label:'✈️ De viaje',
+    sys:'Help practice travel English: hotel check-in, asking for directions, airport phrases.',
+    start:"Let's practice travel English! ✈️\n\nImagine you just arrived at the hotel. I'm the receptionist. Try saying:\n\"Hello, I have a reservation under the name ___\""
+  }
+};
+
+/* ── LESSONS ── */
+var LESSONS={
+  greetings:{
+    icon:'👋',title:'Saludos y presentaciones',
+    desc:'Las frases más esenciales para saludar y presentarte en inglés.',
+    phrases:[
+      {en:'Hello! / Hi!',es:'¡Hola!'},
+      {en:'Good morning / afternoon / evening',es:'Buenos días / tardes / noches'},
+      {en:'My name is ___',es:'Mi nombre es ___'},
+      {en:'Nice to meet you!',es:'¡Mucho gusto!'},
+      {en:'How are you? — I\'m fine, thanks!',es:'¿Cómo estás? — ¡Bien, gracias!'},
+      {en:'Where are you from? — I\'m from ___',es:'¿De dónde eres? — Soy de ___'},
+      {en:'How old are you? — I\'m ___ years old',es:'¿Cuántos años tienes? — Tengo ___ años'},
+      {en:'Nice to meet you! See you later!',es:'¡Mucho gusto! ¡Hasta luego!'}
+    ]
+  },
+  daily:{
+    icon:'☀️',title:'Rutina diaria',
+    desc:'Cómo hablar en inglés de lo que haces todos los días.',
+    phrases:[
+      {en:'I wake up at seven o\'clock',es:'Me despierto a las siete'},
+      {en:'I take a shower and get dressed',es:'Me ducho y me visto'},
+      {en:'I have breakfast at home',es:'Desayuno en casa'},
+      {en:'I go to work by bus / by car',es:'Voy al trabajo en bus / en carro'},
+      {en:'I start work at eight',es:'Comienzo a trabajar a las ocho'},
+      {en:'I have lunch at noon',es:'Almuerzo al mediodía'},
+      {en:'I finish work at five o\'clock',es:'Termino de trabajar a las cinco'},
+      {en:'I cook dinner at home',es:'Cocino la cena en casa'},
+      {en:'I watch TV in the evening',es:'Veo televisión en la noche'},
+      {en:'I go to bed at eleven',es:'Me acuesto a las once'},
+      {en:'On weekends I relax with my family',es:'Los fines de semana descanso con mi familia'},
+      {en:'I usually exercise in the morning',es:'Generalmente hago ejercicio en la mañana'}
+    ]
+  },
+  present:{
+    icon:'📘',title:'Present Simple — La regla más importante',
+    desc:'Se usa para hábitos, rutinas y verdades generales. ¡Es el tiempo verbal más usado!',
+    phrases:[
+      {en:'I work / You work / We work',es:'Con I/You/We/They el verbo NO cambia'},
+      {en:'She works / He works / It works',es:'Con She/He/It agrega -S al verbo'},
+      {en:'I don\'t like coffee',es:'Negativo I/You/We/They → don\'t + verbo'},
+      {en:'She doesn\'t work on Sundays',es:'Negativo She/He/It → doesn\'t + verbo base'},
+      {en:'Do you speak English?',es:'Pregunta I/You/We/They → Do + sujeto + verbo'},
+      {en:'Does she have a car?',es:'Pregunta She/He/It → Does + sujeto + verbo base'},
+      {en:'I always eat breakfast (always = siempre)',es:'Señal: always, usually, often, never, every day'},
+      {en:'He never watches TV',es:'Señal: never = nunca (también señal de Present Simple)'}
+    ]
+  },
+  past:{
+    icon:'⏮',title:'Past Simple — Hablar del pasado',
+    desc:'Para contar lo que ya pasó y está terminado.',
+    phrases:[
+      {en:'I worked / She worked (verbos regulares: +ed)',es:'Verbos regulares: agrega -ED al final'},
+      {en:'I went — go → went (irregular)',es:'go es irregular: en pasado es WENT'},
+      {en:'I had — have → had (irregular)',es:'have es irregular: en pasado es HAD'},
+      {en:'I didn\'t go to work yesterday',es:'Negativo: didn\'t + verbo en forma BASE'},
+      {en:'Did you sleep well last night?',es:'Pregunta: Did + sujeto + verbo BASE'},
+      {en:'I watched a movie last night',es:'Señal: last night, last week, yesterday'},
+      {en:'She called me two hours ago',es:'Señal: ago = hace X tiempo'},
+      {en:'We had a great time on vacation',es:'have → had es muy común en conversación'}
+    ]
+  },
+  restaurant:{
+    icon:'🍽',title:'En el restaurante',
+    desc:'Frases esenciales para ordenar comida y pedir en un restaurante en inglés.',
+    phrases:[
+      {en:'Can I see the menu, please?',es:'¿Me puede traer el menú?'},
+      {en:'I\'d like the chicken, please',es:'Quisiera el pollo, por favor'},
+      {en:'Can I have a glass of water?',es:'¿Me puede traer un vaso de agua?'},
+      {en:'What do you recommend?',es:'¿Qué me recomienda?'},
+      {en:'Is this dish spicy?',es:'¿Este plato es picante?'},
+      {en:'The bill / check, please',es:'La cuenta, por favor'},
+      {en:'It was delicious, thank you!',es:'¡Estuvo delicioso, gracias!'},
+      {en:'Do you have vegetarian options?',es:'¿Tienen opciones vegetarianas?'},
+      {en:'I\'m allergic to ___',es:'Soy alérgico/a a ___'},
+      {en:'Can we have a table for two?',es:'¿Nos puede dar una mesa para dos?'}
+    ]
+  },
+  travel:{
+    icon:'✈️',title:'De viaje',
+    desc:'Inglés para sobrevivir en el aeropuerto, hotel y cuando estás de turista.',
+    phrases:[
+      {en:'Where is the gate for my flight?',es:'¿Dónde está la sala de mi vuelo?'},
+      {en:'I have a reservation under the name ___',es:'Tengo una reserva a nombre de ___'},
+      {en:'Can I check in, please?',es:'¿Me puedo registrar, por favor?'},
+      {en:'Where is the nearest subway station?',es:'¿Dónde está la estación de metro más cercana?'},
+      {en:'How much does this cost?',es:'¿Cuánto cuesta esto?'},
+      {en:'Can you call a taxi for me?',es:'¿Me puede llamar un taxi?'},
+      {en:'I need help, please',es:'Necesito ayuda, por favor'},
+      {en:'Do you speak Spanish?',es:'¿Hablas español?'},
+      {en:'I don\'t understand. Can you repeat that?',es:'No entiendo. ¿Lo puede repetir?'},
+      {en:'Where is the bathroom?',es:'¿Dónde está el baño?'},
+      {en:'I\'m lost. Can you help me?',es:'Estoy perdido/a. ¿Me puede ayudar?'},
+      {en:'Can I pay with a credit card?',es:'¿Puedo pagar con tarjeta?'}
+    ]
+  }
+};
+
+/* ── GRAMMAR RULES (built-in corrections — no API needed) ── */
+var RULES=[
+  {test:/\bI\s+am\s+work\b/i,       wrong:'am work',        right:'am working',         tip:'Present Continuous: usar verbo + -ING después de "am/is/are"'},
+  {test:/\bshe\s+don\'?t\b/i,       wrong:"she don't",      right:"she doesn't",        tip:'Con she/he/it usar DOESN\'T (no don\'t)'},
+  {test:/\bhe\s+don\'?t\b/i,        wrong:"he don't",       right:"he doesn't",         tip:'Con she/he/it usar DOESN\'T (no don\'t)'},
+  {test:/\bI\s+will\s+going\b/i,    wrong:'will going to',  right:'will OR am going to',tip:'Usar WILL o GOING TO, nunca los dos juntos'},
+  {test:/\bI\s+no\s+(like|want|have|go|work)\b/i,wrong:'I no [verbo]',right:'I don\'t [verbo]',tip:'En inglés la negación es: I DON\'T + verbo (no "I no")'},
+  {test:/\byesterday\s+I\s+(go|come|have|do|see|make|eat|drink)\b/i,wrong:'yesterday + presente',right:'Usar Past Simple (went/came/had/did/saw/made/ate/drank)',tip:'Con "yesterday" usar verbo en PASADO'},
+  {test:/\bI\s+have\s+\d+\s+years\b/i,wrong:'I have ___ years',right:'I am ___ years old',tip:'En inglés "tengo X años" se dice "I AM ___ years old"'},
+  {test:/\bI\s+am\s+agree\b/i,      wrong:'I am agree',     right:'I agree',            tip:'"Agree" no necesita "am": simplemente "I agree"'},
+  {test:/\bpeople\s+is\b/i,         wrong:'people is',      right:'people are',         tip:'"People" es plural: se usa "are" (people ARE)'},
+  {test:/\bI\s+no\s+understand\b/i, wrong:"I no understand",right:"I don't understand", tip:'Negación en inglés: I DON\'T understand'},
+  {test:/\bmake\s+a\s+photo\b/i,    wrong:'make a photo',   right:'take a photo',       tip:'"Tomar una foto" en inglés es TAKE a photo (no make)'},
+  {test:/\bhave\s+\d+\s+year\b/i,   wrong:'have ___ year',  right:'am ___ years old',   tip:'"Tener años" = I AM ___ years old (no I have)'}
+];
+
+/* ── INIT ── */
+window.onload=function(){
+  loadConfig();
+  loadStats();
+  initSpeech();
+  initChat();
+};
+
+/* ── NAVIGATION ── */
+function goScreen(n){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});
+  document.querySelectorAll('.ni').forEach(function(b){b.classList.remove('on')});
+  document.getElementById('screen-'+n).classList.add('on');
+  document.getElementById('nav-'+n).classList.add('on');
+}
+function goTalk(topic){
+  currentTopic=topic;
+  goScreen('talk');
+  setTopicUI(topic);
+  chatHistory=[];
+  document.getElementById('chat-msgs').innerHTML='';
+  initChat();
+}
+
+/* ── TOPIC ── */
+function setTopic(el,topic){
+  currentTopic=topic;
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  setTopicUI(topic);
+  chatHistory=[];
+  document.getElementById('chat-msgs').innerHTML='';
+  initChat();
+}
+function setTopicUI(topic){
+  var t=TOPICS[topic]||TOPICS.general;
+  document.getElementById('cur-topic-lbl').textContent=t.label;
+  // sync chips
+  document.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on')});
+  document.querySelectorAll('.chip').forEach(function(c){
+    if(c.getAttribute('onclick')&&c.getAttribute('onclick').includes("'"+topic+"'")){c.classList.add('on')}
+  });
+}
+function initChat(){
+  var t=TOPICS[currentTopic]||TOPICS.general;
+  appendBot(t.start,null);
+  speak(t.start);
+}
+
+/* ── SPEECH ── */
+function initSpeech(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){var m=document.getElementById('mic');if(m){m.style.opacity='.35';m.title='Usa Chrome o Edge';}return;}
+  recognition=new SR();
+  recognition.lang='en-US';recognition.interimResults=true;recognition.continuous=false;
+  recognition.onstart=function(){
+    isListening=true;
+    document.getElementById('mic').classList.add('listening');
+    document.getElementById('vstxt').textContent='🎤 Escuchando... habla en inglés';
+  };
+  recognition.onresult=function(e){
+    var t=Array.from(e.results).map(function(r){return r[0].transcript}).join('');
+    document.getElementById('cinput').value=t;
+    if(e.results[0].isFinal){stopMic();setTimeout(send,300);}
+  };
+  recognition.onend=stopMic;
+  recognition.onerror=function(e){stopMic();if(e.error!=='aborted')toast('Error de micrófono — usa Chrome','err');};
+}
+function toggleMic(){
+  if(!recognition){toast('Usa Chrome o Edge para el micrófono 🎤','err');return;}
+  if(isListening){recognition.stop();return;}
+  try{recognition.start();}catch(e){}
+}
+function stopMic(){
+  isListening=false;
+  var m=document.getElementById('mic');if(!m)return;
+  m.classList.remove('listening');m.classList.remove('speaking');
+  m.querySelector('.mico').textContent='🎤';
+  document.getElementById('vstxt').textContent='Presiona 🎤 para hablar o escribe en inglés';
+}
+function speak(text){
+  if(!synth)return;synth.cancel();
+  var clean=text.replace(/\n/g,' ').replace(/[❌✅📌💡🎓🌅💼🍽✈️👋☀️📘⏮]/g,'').trim();
+  var snip=clean.length>260?clean.substring(0,260)+'...':clean;
+  var u=new SpeechSynthesisUtterance(snip);
+  u.lang='en-US';u.rate=0.88;u.pitch=1;
+  var m=document.getElementById('mic');
+  if(m){m.classList.add('speaking');m.querySelector('.mico').textContent='🔊';}
+  u.onend=function(){if(m){m.classList.remove('speaking');m.querySelector('.mico').textContent='🎤';}};
+  var voices=synth.getVoices();
+  var v=voices.find(function(x){return x.lang.startsWith('en')&&x.localService;})||voices.find(function(x){return x.lang.startsWith('en');});
+  if(v)u.voice=v;
+  synth.speak(u);
+}
+
+/* ── SEND / BOT ── */
+async function send(){
+  var inp=document.getElementById('cinput');
+  var text=inp.value.trim();if(!text)return;
+  inp.value='';
+  appendUser(text);
+  chatHistory.push({role:'user',content:text});
+  var tid=showTyping();
+  try{
+    var reply=geminiKey?await callGemini(text):localBot(text);
+    removeTyping(tid);
+    appendBot(reply.message,reply.hasError?reply:null);
+    chatHistory.push({role:'model',content:reply.message});
+    if(reply.hasError){
+      totalErrors++;
+      document.getElementById('s-errs').textContent=totalErrors;
+      localStorage.setItem('eos_errs',totalErrors);
+      var m={wrong:reply.wrong,right:reply.right,tip:reply.tip,date:new Date().toLocaleDateString('es')};
+      mistakesLocal.push(m);
+      localStorage.setItem('eos_mistakes',JSON.stringify(mistakesLocal));
+    }
+    speak(reply.message);
+    convs++;
+    document.getElementById('s-convs').textContent=convs;
+    localStorage.setItem('eos_convs',convs);
+    updateGoal();
+    checkAchs();
+    incStreak();
+  }catch(err){
+    removeTyping(tid);
+    appendBot("I had a connection issue. Check your API key in ⚙ Config, or just keep typing — I'll do my best! 😊",null);
+    console.error(err);
+  }
+}
+
+async function callGemini(userText){
+  var topicCfg=TOPICS[currentTopic]||TOPICS.general;
+  var systemInstr=[
+    "You are Luna, a warm and encouraging English tutor for Spanish speakers at A1-A2 level.",
+    "Current topic: "+topicCfg.label+". "+topicCfg.sys,
+    "",
+    "STRICT RULES:",
+    "1. ALWAYS respond in simple English (short sentences, A1-A2 vocabulary).",
+    "2. Detect the MOST IMPORTANT grammar error only.",
+    "3. Respond naturally first — do not start with the correction.",
+    "4. Keep your reply to 2-3 sentences maximum.",
+    "5. Always end with a simple follow-up question to continue the conversation.",
+    "6. Be very warm and encouraging — celebrate every attempt.",
+    "7. Grammar errors to watch: Present Simple (she don't→doesn't), Past Simple (I go yesterday→went), 'I have X years'→'I am X years old', 'I no like'→'I don't like'.",
+    "",
+    "Respond ONLY with valid JSON (no markdown fences, no extra text):",
+    '{"message":"your reply in English","hasError":false,"wrong":null,"right":null,"tip":null}',
+    "If there IS an error:",
+    '{"message":"your reply in English","hasError":true,"wrong":"what user said wrong","right":"the correct form","tip":"brief rule in Spanish"}'
+  ].join('\n');
+
+  // Build Gemini-format history
+  var hist=chatHistory.slice(-8).map(function(m){
+    return{role:m.role,parts:[{text:m.content}]};
+  });
+  hist.push({role:'user',parts:[{text:userText}]});
+
+  var res=await fetch(
+    'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key='+geminiKey,
+    {method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({
+       system_instruction:{parts:[{text:systemInstr}]},
+       contents:hist,
+       generationConfig:{temperature:0.7,maxOutputTokens:400}
+     })
+    }
+  );
+  if(!res.ok){var e=await res.json();throw new Error(e.error?e.error.message:'Gemini error '+res.status);}
+  var data=await res.json();
+  var raw=data.candidates[0].content.parts[0].text.replace(/```json|```/g,'').trim();
+  try{return JSON.parse(raw);}
+  catch(e){return{message:raw,hasError:false};}
+}
+
+function localBot(text){
+  // Detect errors using built-in rules
+  var found=null;
+  for(var i=0;i<RULES.length;i++){
+    if(RULES[i].test.test(text)){found=RULES[i];break;}
+  }
+  var fups=[
+    "That's great! Can you tell me more about that?",
+    "Interesting! What do you usually do in your free time?",
+    "Nice! Can you describe a typical day in your life?",
+    "Good! And what did you do yesterday?",
+    "I understand! Do you enjoy that? Tell me more.",
+    "Well done for trying! What are your plans for this week?",
+    "Keep going! How long have you been doing that?"
+  ];
+  var msg=fups[Math.floor(Math.random()*fups.length)];
+  var hint=geminiKey?'':'';
+  if(!geminiKey&&Math.random()<0.15)hint='\n\n💡 Agrega tu key de Google Gemini en ⚙ Config para correcciones más precisas.';
+  return{
+    message:msg+(hint||''),
+    hasError:!!found,
+    wrong:found?found.wrong:null,
+    right:found?found.right:null,
+    tip:found?found.tip:null
+  };
+}
+
+/* ── DOM ── */
+function appendUser(text){
+  var box=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg user';
+  d.innerHTML='<div class="av u">😊</div><div class="bubble">'+esc(text)+'</div>';
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function appendBot(text,corr){
+  var box=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg bot';
+  var corrHTML='';
+  if(corr&&corr.hasError&&corr.wrong){
+    corrHTML='<div class="corr">'
+      +'<div class="cl">✏️ Corrección</div>'
+      +'<div class="cw">❌ '+esc(corr.wrong)+'</div>'
+      +'<div class="cr">✅ '+esc(corr.right||'')+'</div>'
+      +(corr.tip?'<div class="ct">📌 '+esc(corr.tip)+'</div>':'')
+      +'</div>';
+  }
+  d.innerHTML='<div class="av b">🎓</div><div style="max-width:80%"><div class="bubble">'+esc(text)+'</div>'+corrHTML+'</div>';
+  box.appendChild(d);box.scrollTop=box.scrollHeight;
+}
+function showTyping(){
+  var id='typ'+Date.now();var box=document.getElementById('chat-msgs');
+  var d=document.createElement('div');d.className='msg bot';d.id=id;
+  d.innerHTML='<div class="av b">🎓</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>';
+  box.appendChild(d);box.scrollTop=box.scrollHeight;return id;
+}
+function removeTyping(id){var e=document.getElementById(id);if(e)e.remove();}
+function esc(s){if(!s)return'';return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+
+/* ── LESSONS ── */
+function openLesson(key){
+  var l=LESSONS[key];if(!l)return;
+  document.getElementById('a4').classList.remove('locked');
+  var html='<div class="sheet-title">'+l.icon+' '+esc(l.title)+'</div>'
+    +'<div class="sheet-desc">'+esc(l.desc)+'</div>'
+    +'<div class="phrases">';
+  l.phrases.forEach(function(p){
+    html+='<div class="phrase"><div><div class="p-en">'+esc(p.en)+'</div><div class="p-es">'+esc(p.es)+'</div></div>'
+      +'<button class="p-play" onclick="speakIt(\''+p.en.replace(/'/g,"\\'")+'\')" title="Escuchar">▶</button></div>';
+  });
+  html+='</div><button class="btn-pract" onclick="practiceLesson(\''+key+'\')">🎤 Practicar con el tutor →</button>';
+  document.getElementById('sheet-inner').innerHTML=html;
+  document.getElementById('overlay').classList.add('on');
+}
+function speakIt(t){speak(t);}
+function closeOverlay(e){if(e.target===document.getElementById('overlay'))document.getElementById('overlay').classList.remove('on');}
+function practiceLesson(key){
+  document.getElementById('overlay').classList.remove('on');
+  var map={greetings:'presentacion',daily:'rutina',present:'general',past:'general',restaurant:'restaurante',travel:'viajes'};
+  goTalk(map[key]||'general');
+}
+
+/* ── PROGRESS ── */
+function loadStats(){
+  streak=parseInt(localStorage.getItem('eos_streak')||'0');
+  convs=parseInt(localStorage.getItem('eos_convs')||'0');
+  totalErrors=parseInt(localStorage.getItem('eos_errs')||'0');
+  try{mistakesLocal=JSON.parse(localStorage.getItem('eos_mistakes')||'[]');}catch(e){mistakesLocal=[];}
+  document.getElementById('snum').textContent=streak;
+  document.getElementById('s-days').textContent=streak;
+  document.getElementById('s-convs').textContent=convs;
+  document.getElementById('s-errs').textContent=totalErrors;
+  document.getElementById('ph-streak').textContent=streak;
+  var lv=convs<5?'Nivel A1':convs<15?'Nivel A1+':convs<30?'Nivel A2':'Nivel A2+';
+  document.getElementById('lvl').textContent=lv;
+  updateGoal();checkAchs();
+}
+function updateGoal(){
+  var done=convs%3;var pct=Math.round((done/3)*100);
+  if(convs>0&&done===0)pct=100;
+  document.getElementById('g-pct').textContent=pct+'%';
+  document.getElementById('g-fill').style.width=pct+'%';
+}
+function incStreak(){
+  var last=localStorage.getItem('eos_last');var t=today();
+  if(last===t)return;
+  var y=new Date();y.setDate(y.getDate()-1);var yk=y.toISOString().split('T')[0];
+  streak=(last===yk)?streak+1:1;
+  localStorage.setItem('eos_streak',streak);localStorage.setItem('eos_last',t);
+  document.getElementById('snum').textContent=streak;
+  document.getElementById('s-days').textContent=streak;
+  document.getElementById('ph-streak').textContent=streak;
+}
+function today(){return new Date().toISOString().split('T')[0];}
+function checkAchs(){
+  if(convs>=1)document.getElementById('a1').classList.remove('locked');
+  if(streak>=3)document.getElementById('a2').classList.remove('locked');
+  if(convs>=10)document.getElementById('a3').classList.remove('locked');
+}
+function renderMistakes(){
+  var box=document.getElementById('mistakes-box');
+  if(!mistakesLocal.length){
+    box.innerHTML='<div style="text-align:center;padding:36px 0;color:var(--text3)"><div style="font-size:34px;margin-bottom:10px">📭</div><div style="font-size:13px">Sin errores aún. ¡Practica con el tutor!</div></div>';
+    return;
+  }
+  box.innerHTML='';
+  mistakesLocal.slice().reverse().slice(0,25).forEach(function(m){
+    var el=document.createElement('div');el.className='m-item';
+    el.innerHTML=(m.wrong?'<div class="m-w">❌ '+esc(m.wrong)+'</div>':'')
+      +(m.right?'<div class="m-r">✅ '+esc(m.right)+'</div>':'')
+      +(m.tip?'<div class="m-tip">📌 '+esc(m.tip)+'</div>':'')
+      +'<div class="m-date">'+esc(m.date||'')+'</div>';
+    box.appendChild(el);
+  });
+}
+
+/* ── CONFIG ── */
+function saveGemini(){
+  var k=document.getElementById('gkey').value.trim();
+  if(!k){toast('Pega tu API key de Google Gemini','err');return;}
+  geminiKey=k;localStorage.setItem('eos_gkey',k);
+  document.getElementById('d-api').classList.add('ok');
+  document.getElementById('st-api').textContent='Google Gemini — Conectado ✓';
+  document.getElementById('st-api').style.color='#16A34A';
+  document.getElementById('setup-box').style.display='none';
+  toast('🎉 ¡Tutor activado! A practicar.','ok');
+  setTimeout(function(){goScreen('home');},1400);
+}
+function loadConfig(){
+  var k=localStorage.getItem('eos_gkey');
+  if(k){
+    geminiKey=k;document.getElementById('gkey').value=k;
+    document.getElementById('d-api').classList.add('ok');
+    document.getElementById('st-api').textContent='Google Gemini — Conectado ✓';
+    document.getElementById('st-api').style.color='#16A34A';
+  }else{
+    document.getElementById('setup-box').style.display='block';
+  }
+}
+
+/* ── TOAST ── */
+function toast(msg,type){
+  var el=document.getElementById('toast');el.textContent=msg;
+  el.className='show '+(type||'info');clearTimeout(el._t);
+  el._t=setTimeout(function(){el.className='';},3000);
+}
+</script>
+</body>
+</html>
